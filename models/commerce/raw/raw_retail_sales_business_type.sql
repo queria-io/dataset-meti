@@ -1,8 +1,6 @@
 {# 商業動態統計調査 業態別・商品別販売額（月次）の生データ。
    main.py が METI 公開 Excel を取得・整形して .queria/meti_retail_sales_business_type.csv に保存する。 #}
 
-{{ config(materialized='table') }}
-
 select *
 from read_csv(
     '.queria/meti_retail_sales_business_type.csv',
