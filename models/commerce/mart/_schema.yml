@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: commercial_sales_by_industry
+  - name: commercial_sales_by_industry_monthly
     access: public
     columns:
       - name: fiscal_year
@@ -13,7 +13,7 @@ models:
       - name: industry_name_en
       - name: sales_value_billion_yen
 
-  - name: retail_sales_by_business_type_and_item
+  - name: retail_sales_by_business_type_and_item_monthly
     access: public
     columns:
       - name: fiscal_year

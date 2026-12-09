@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: tertiary_industry_activity_index
+  - name: activity_index_by_industry_monthly
     access: public
     columns:
       - name: item_code

@@ -4,13 +4,13 @@ models:
   - name: plans_documents
     access: public
     columns:
-      - name: url
+      - name: source_url
       - name: sha256
       - name: title
       - name: bytes
       - name: page_count
       - name: fetched_url
-      - name: fetched_at
+      - name: retrieved_at
 
   - name: plans_pages
     access: public
