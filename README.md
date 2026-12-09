@@ -21,9 +21,9 @@
 
 | テーブル | 内容 | 行数 |
 | --- | --- | ---: |
-| `main.tertiary_industry_activity_index` | 第３次産業活動指数（2020年基準）の業種別・月次の指数（2020年=100） | 52,416 |
-| `commerce.commercial_sales_by_industry` | 商業動態統計調査の業種別・月次の商業販売額（10億円、全国） | 14,674 |
-| `commerce.retail_sales_by_business_type_and_item` | 商業動態統計調査の、百貨店・スーパー・コンビニエンスストアなど業態別・商品分類別の月次販売額（全国） | 29,551 |
+| `tertiary_industry.activity_index_by_industry_monthly` | 第３次産業活動指数（2020年基準）の業種別・月次の指数（2020年=100） | 52,416 |
+| `commerce.commercial_sales_by_industry_monthly` | 商業動態統計調査の業種別・月次の商業販売額（10億円、全国） | 14,674 |
+| `commerce.retail_sales_by_business_type_and_item_monthly` | 商業動態統計調査の、百貨店・スーパー・コンビニエンスストアなど業態別・商品分類別の月次販売額（全国） | 29,551 |
 | `plans.documents` | 行政事業レビューのシートが挙げる経済産業省の計画・通知等の PDF の URL。名前・sha256・ページ数・取得日時 | |
 | `plans.pages` | `plans.documents` の PDF の本文。1 行が 1 ページで、NFKC で正規化しています | |
 
@@ -33,7 +33,7 @@
 
 ```sql
 SELECT year, sum(sales_value_billion_yen) AS sales_billion_yen
-FROM meti.commerce.commercial_sales_by_industry
+FROM meti.commerce.commercial_sales_by_industry_monthly
 WHERE industry_name = '小売業計'
 GROUP BY ALL
 ORDER BY year;
@@ -46,7 +46,7 @@ ORDER BY year;
 - 多くのテーブルは合計と内訳（と再掲）を同じ列に持ちます。絞らずに合計すると二重に数えるので、各テーブルの説明で合計の行や列を確認してください。
 - 値は原典の公表値のままで、調査の見直しをまたぐ接続処理はしていません。
 
-## main.tertiary_industry_activity_index
+## tertiary_industry.activity_index_by_industry_monthly
 
 業種（品目）×月×系列種別を1レコードとする月次指数です。2018年1月以降を収録します。
 
@@ -63,7 +63,7 @@ ORDER BY year;
 品目（item_code / item_name）は「第３次産業総合」から日本標準産業分類の大分類・中分類・
 個別業種までの階層を含みます。
 
-## commerce.commercial_sales_by_industry
+## commerce.commercial_sales_by_industry_monthly
 
 業種×月を1レコードとする商業販売額です。1980年1月以降を収録します。
 指数ではなく販売額そのもので、単位は10億円です。全国の値のみで、地域別の内訳はありません。
@@ -103,7 +103,7 @@ ORDER BY year;
 
 集計に必要なデータが無い月（原典の「***」）と秘匿された値（「X」）は行ごと落としています。
 
-## commerce.retail_sales_by_business_type_and_item
+## commerce.retail_sales_by_business_type_and_item_monthly
 
 業態×商品分類×月を1レコードとする業態別・商品別販売額です。販売額の単位は百万円、
 店舗数は店です。全国の値のみで、地域別の内訳はありません。
@@ -167,5 +167,5 @@ sales_value_million_yen と establishments はどちらか一方だけが入り�
 [行政事業レビュー見える化サイト](https://rssystem.go.jp)のレビューシート（政策・施策、法令等、2024 年度から）が「関係する計画・通知等」に挙げる URL のうち、経済産業省のサイト（www.meti.go.jp）の PDF を取得し、ページごとの本文にしています。
 
 - 取得できなかった URL（リンク切れ、PDF ではない応答）と、開けない PDF は入っていません
-- PDF の実体は置いていません。`plans.documents` の `url` から経済産業省のサイトで開けます
+- PDF の実体は置いていません。`plans.documents` の `source_url` から経済産業省のサイトで開けます
 - URL の収集と Parquet 化は dataset-shared の `review_plans.py` で行います。PDF の取得は統計の Excel と同じ `fetch.py` で、25 秒以上の間隔を空けて取得します

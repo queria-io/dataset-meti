@@ -1,16 +1,26 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 行政事業レビューが挙げる計画・通知等の PDF
-description: |-
-  行政事業レビューのシートが「関係する計画・通知等」に挙げる URL のうち、経済産業省のサイト（www.meti.go.jp）の PDF の一覧です。1 行が 1 つの URL で、2024 年度のシートから収録しています。
+title:
+  ja: 行政事業レビューが挙げる計画・通知等の PDF
+  en: PDFs listed as plans and notices in Administrative Project Review sheets
+description:
+  ja: |-
+    行政事業レビューのシートが「関係する計画・通知等」に挙げる URL のうち、経済産業省のサイト（www.meti.go.jp）の PDF の一覧です。1 行が 1 つの URL で、2024 年度のシートから収録しています。
 
-  - sha256 はファイルの中身の sha256 です。plans.pages はこの値で PDF を指します。同じ中身の PDF が別の URL で載っていると、sha256 が同じ行が複数あります
-  - 取得できなかった URL（リンク切れ、PDF ではない応答）と、開けない PDF（壊れたもの、パスワードが要るもの）は入っていません
-  - fetched_at が PDF を取得した日時です
-  - PDF の実体はこのデータセットに置いていません。url から経済産業省のサイトで開けます
-primary_key: [url]
+    - sha256 はファイルの中身の sha256 です。plans.pages はこの値で PDF を指します。同じ中身の PDF が別の URL で載っていると、sha256 が同じ行が複数あります
+    - 取得できなかった URL（リンク切れ、PDF ではない応答）と、開けない PDF（壊れたもの、パスワードが要るもの）は入っていません
+    - retrieved_at が PDF を取得した日時です
+    - PDF の実体はこのデータセットに置いていません。source_url から経済産業省のサイトで開けます
+  en: |-
+    A list of the PDFs on the Ministry of Economy, Trade and Industry website (www.meti.go.jp) among the URLs that Administrative Project Review sheets list under "related plans and notices". One row is one URL. Sheets from fiscal year 2024 onward are included.
+
+    - sha256 is the sha256 of the file content. plans.pages refers to a PDF by this value. When the same PDF is listed under different URLs, several rows share the same sha256.
+    - URLs that could not be fetched (broken links and responses that are not PDFs) and PDFs that cannot be opened (corrupted or password-protected) are not included.
+    - retrieved_at is the time the PDF was fetched.
+    - The PDF files themselves are not stored in this dataset. You can open them on the ministry website from source_url.
+primary_key: [source_url]
 sources: [rssystem]
 columns:
-  - name: url
+  - name: source_url
     title: PDF の URL
     description: 行政事業レビューのシートの計画通知等URL
   - name: sha256
@@ -24,6 +34,6 @@ columns:
     title: ページ数
   - name: fetched_url
     title: 取得した URL
-    description: PDF を取得した URL。経済産業省のサイトの資料では url と同じ
-  - name: fetched_at
+    description: PDF を取得した URL。経済産業省のサイトの資料では source_url と同じ
+  - name: retrieved_at
     title: 取得日時

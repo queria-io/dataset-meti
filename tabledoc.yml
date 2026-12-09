@@ -1,11 +1,19 @@
 $schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: meti
-title: 経済産業省 第３次産業活動指数・商業動態統計
-description: |-
-  第３次産業活動指数と、商業動態統計の販売額を収録した統計です。
-  出典は経済産業省の公表統計です。
-  行政事業レビューのシートが関係する計画・通知等として挙げる経済産業省のサイトの PDF を、ページごとの本文で持ちます（plans）。
-  電力調査統計・総合エネルギー統計・石油製品価格調査は、資源エネルギー庁のデータセット enecho にあります。
+title:
+  ja: 経済産業省 第３次産業活動指数・商業動態統計
+  en: Ministry of Economy, Trade and Industry Indices of Tertiary Industry Activity and Current Survey of Commerce
+description:
+  ja: |-
+    第３次産業活動指数と、商業動態統計の販売額を収録した統計です。
+    出典は経済産業省の公表統計です。
+    行政事業レビューのシートが関係する計画・通知等として挙げる経済産業省のサイトの PDF を、ページごとの本文で持ちます（plans）。
+    電力調査統計・総合エネルギー統計・石油製品価格調査は、資源エネルギー庁のデータセット enecho にあります。
+  en: |-
+    Statistics that contain the Indices of Tertiary Industry Activity and the sales amounts of the Current Survey of Commerce.
+    The source is the published statistics of the Ministry of Economy, Trade and Industry.
+    It holds the text of each page of the PDFs on Ministry of Economy, Trade and Industry websites that the Administrative Project Review sheets list as related plans and notices (plans).
+    Electric power statistics, comprehensive energy statistics and the petroleum product price survey are in the enecho dataset of the Agency for Natural Resources and Energy.
 image: cover.png
 topics:
   - 経済産業省
@@ -46,8 +54,8 @@ temporal_coverage: {start: "1980-01", end: null}
 spatial_coverage: [JP]
 update_frequency: monthly
 schemas:
-  - name: main
-    title: メイン
+  - name: tertiary_industry
+    title: 第３次産業活動指数
   - name: commerce
     title: 商業動態統計
   - name: plans
