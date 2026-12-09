@@ -1,10 +1,18 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 第３次産業活動指数（2020年基準・月次）
-description: |-
-  第３次産業活動指数（2020年基準）の業種別・月次の指数（2020年=100）です。
+title:
+  ja: 第３次産業活動指数（2020年基準・月次）
+  en: Indices of Tertiary Industry Activity (2020 base, monthly)
+description:
+  ja: |-
+    第３次産業活動指数（2020年基準）の業種別・月次の指数（2020年=100）です。
 
-  - 季節調整済指数と原指数を `series_type` で区別します。
-  - 業種は「第３次産業総合」から個別業種までの階層を同じ列に持ちます。
+    - 季節調整済指数と原指数を `series_type` で区別します。
+    - 業種は「第３次産業総合」から個別業種までの階層を同じ列に持ちます。
+  en: |-
+    Monthly indices of tertiary industry activity (2020 = 100, 2020 base) by industry.
+
+    - Use series_type to tell the seasonally adjusted index from the original index.
+    - Industries from "Tertiary industry total" down to individual industries are in the same column as a hierarchy.
 topics:
   - 経済産業省
   - 第3次産業活動指数
