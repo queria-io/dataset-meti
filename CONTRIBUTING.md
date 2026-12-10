@@ -13,6 +13,12 @@ main.py が2つの統計の公開 Excel を取得して CSV へ整形し、dbt b
 
 経済産業省のサイトは CloudFront + AWS WAF の challenge action で保護されており、
 短時間に続けて取得すると HTTP 202 と検証ページが返る。取得側は間隔を空けて取り直す。
+
+計画・通知等の PDF は差分で取得する（plans.py）。このサイトはほぼすべての URL で challenge を返し、1 URL の取得に
+5〜6 分かかるので、毎回すべて取得し直すとワークフローの実行時間の上限（240 分）を超える。GitHub Actions には
+前回取った PDF と `data/plans/index.json` が残らないので、公開中のバージョン（`FDL_WORKING`）の `plans.documents` に
+ある URL は取得せず、その行と `plans.pages` のページを使う。取得を省いた件数と取得を試みた件数はログに出る。
+
 ビルドは `bash scripts/build.sh` で実行する（Queria に公開する）。
 
 ## 更新
