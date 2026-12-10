@@ -49,8 +49,7 @@ def main() -> None:
     logger.info(f"  meti_retail_sales_business_type.csv: {rows} rows")
 
     logger.info("3/4: plans (行政事業レビューが挙げる計画・通知等)")
-    plans.download_plans()
-    plans.build_plans_parquet()
+    plans.build_plans()
 
     logger.info("4/4: dbt build")
     dbt_build()

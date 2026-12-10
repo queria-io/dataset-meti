@@ -169,3 +169,4 @@ sales_value_million_yen と establishments はどちらか一方だけが入り�
 - 取得できなかった URL（リンク切れ、PDF ではない応答）と、開けない PDF は入っていません
 - PDF の実体は置いていません。`plans.documents` の `source_url` から経済産業省のサイトで開けます
 - URL の収集と Parquet 化は dataset-shared の `review_plans.py` で行います。PDF の取得は統計の Excel と同じ `fetch.py` で、25 秒以上の間隔を空けて取得します
+- 前回公開したバージョンにある URL は取得し直さず、そのときの本文と取得日時を使います。同じ URL の PDF が差し替わっても本文は更新されません。名前はシートの今の名前にします
