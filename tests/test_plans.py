@@ -20,10 +20,13 @@ from shared import review_plans
 KEPT = "https://www.meti.go.jp/a.pdf"
 DROPPED = "https://www.meti.go.jp/b.pdf"
 NEW = "https://www.meti.go.jp/c.pdf"
+DEAD = "https://www.meti.go.jp/dead.pdf"
 FETCHED_AT = datetime(2026, 11, 24, 3, 0, tzinfo=UTC)
 
 
-def publish(catalog: Path, renamed: bool) -> None:
+def publish(
+    catalog: Path, renamed: bool, unreachable: dict[str, datetime] | None = None
+) -> None:
     """公開中の版の plans.documents と plans.pages を作る。renamed が偽なら改名前の列名にする。"""
     url, retrieved_at = (
         ("source_url", "retrieved_at") if renamed else ("url", "fetched_at")
@@ -50,6 +53,14 @@ def publish(catalog: Path, renamed: bool) -> None:
         "INSERT INTO lake.plans.pages VALUES ('aaa', 1, '1', 'A の 1 ページ', 0), ('aaa', 2, '2', 'A の 2 ページ', 0),"
         " ('bbb', 1, '1', 'B の 1 ページ', 0)"
     )
+    if unreachable is not None:
+        con.execute(
+            "CREATE TABLE lake.plans.unreachable_urls (fetched_url VARCHAR, checked_at TIMESTAMPTZ)"
+        )
+        for url, checked in unreachable.items():
+            con.execute(
+                "INSERT INTO lake.plans.unreachable_urls VALUES (?, ?)", [url, checked]
+            )
     con.close()
 
 
@@ -60,8 +71,10 @@ def pdf(text: str) -> bytes:
 
 
 def fake_fetch(fetched: list[str]):
-    def fetch_pdf(url: str, dest: Path) -> dict:
+    def fetch_pdf(url: str, dest: Path) -> dict | None:
         fetched.append(url)
+        if url == DEAD:
+            return None
         content = pdf("C")
         dest.write_bytes(content)
         return {
@@ -79,11 +92,14 @@ def fake_fetch(fetched: list[str]):
 
 class BuildPlansTest(unittest.TestCase):
     def build(
-        self, renamed: bool, sheet: dict[str, str] | None = None
+        self,
+        renamed: bool,
+        sheet: dict[str, str] | None = None,
+        unreachable: dict[str, datetime] | None = None,
     ) -> tuple[list[str], duckdb.DuckDBPyConnection, list[str]]:
         tmp = Path(tempfile.mkdtemp())
         catalog = tmp / "work.sqlite"
-        publish(catalog, renamed)
+        publish(catalog, renamed, unreachable)
         fetched: list[str] = []
         env = {
             k: v
@@ -108,7 +124,7 @@ class BuildPlansTest(unittest.TestCase):
         ):
             plans.build_plans()
         con = duckdb.connect()
-        for table in ("documents", "pages"):
+        for table in ("documents", "pages", "unreachable_urls"):
             con.execute(
                 f"CREATE VIEW {table} AS SELECT * FROM '{tmp / 'parquet' / f'plans_{table}.parquet'}'"
             )
@@ -157,7 +173,44 @@ class BuildPlansTest(unittest.TestCase):
 
     def test_without_working_catalog_fetches_everything(self):
         with mock.patch.dict(os.environ, {}, clear=True):
-            self.assertEqual(plans.published(), ({}, []))
+            self.assertEqual(plans.published(), ({}, [], {}))
+
+    def test_records_dead_links(self):
+        fetched, con, _ = self.build(
+            renamed=True, sheet={KEPT: "新しい名前", DEAD: "D"}
+        )
+        self.assertEqual(fetched, [DEAD])
+        rows = con.execute("SELECT fetched_url FROM unreachable_urls").fetchall()
+        self.assertEqual(rows, [(DEAD,)])
+
+    def test_skips_recent_dead_links(self):
+        recent = datetime.now(UTC) - plans.RECHECK_AFTER / 2
+        fetched, con, logs = self.build(
+            renamed=True,
+            sheet={KEPT: "新しい名前", DEAD: "D"},
+            unreachable={DEAD: recent},
+        )
+        self.assertEqual(fetched, [])
+        # 試さなかった URL は前に試した日時のまま残す
+        self.assertEqual(
+            con.execute(
+                "SELECT fetched_url, checked_at FROM unreachable_urls"
+            ).fetchall(),
+            [(DEAD, recent)],
+        )
+        self.assertTrue(
+            any("リンク切れ 1 件（試し直しを省いた 1 件）" in line for line in logs),
+            logs,
+        )
+
+    def test_rechecks_old_dead_links(self):
+        old = datetime.now(UTC) - plans.RECHECK_AFTER * 2
+        fetched, con, _ = self.build(
+            renamed=True, sheet={KEPT: "新しい名前", DEAD: "D"}, unreachable={DEAD: old}
+        )
+        self.assertEqual(fetched, [DEAD])
+        (checked,) = con.execute("SELECT checked_at FROM unreachable_urls").fetchone()
+        self.assertGreater(checked, old)
 
 
 if __name__ == "__main__":

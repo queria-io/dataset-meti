@@ -26,6 +26,7 @@
 | `commerce.retail_sales_by_business_type_and_item_monthly` | 商業動態統計調査の、百貨店・スーパー・コンビニエンスストアなど業態別・商品分類別の月次販売額（全国） | 29,551 |
 | `plans.documents` | 行政事業レビューのシートが挙げる経済産業省の計画・通知等の PDF の URL。名前・sha256・ページ数・取得日時 | |
 | `plans.pages` | `plans.documents` の PDF の本文。1 行が 1 ページで、NFKC で正規化しています | |
+| `plans.unreachable_urls` | 取得しようとして 4xx（リンク切れなど）が返った計画・通知等の URL と、最後に試した日時 | |
 
 ## 使い方
 

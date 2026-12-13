@@ -18,6 +18,8 @@ main.py が2つの統計の公開 Excel を取得して CSV へ整形し、dbt b
 5〜6 分かかるので、毎回すべて取得し直すとワークフローの実行時間の上限（240 分）を超える。GitHub Actions には
 前回取った PDF と `data/plans/index.json` が残らないので、公開中のバージョン（`FDL_WORKING`）の `plans.documents` に
 ある URL は取得せず、その行と `plans.pages` のページを使う。取得を省いた件数と取得を試みた件数はログに出る。
+リンク切れ（4xx）の URL は `plans.unreachable_urls` に最後に試した日時を残し、25 日（`plans.RECHECK_AFTER`）たつまで試し直さない。
+残さないと、30 件ほどのリンク切れをそれぞれ 5 分ほど待って試すだけで毎回 2 時間を超え、Apply が実行時間の上限で止まる。
 
 ビルドは `bash scripts/build.sh` で実行する（Queria に公開する）。
 

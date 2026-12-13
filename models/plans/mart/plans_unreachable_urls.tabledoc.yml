@@ -1,0 +1,25 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 取得できなかった計画・通知等の URL
+  en: Plan and notice URLs that could not be fetched
+description:
+  ja: |-
+    行政事業レビューのシートが「関係する計画・通知等」に挙げる経済産業省のサイト（www.meti.go.jp）の URL のうち、取得しようとして 4xx（リンク切れなど）が返ったものの一覧です。1 行が 1 つの URL です。
+
+    - このサイトは 1 URL の取得に数分かかるため、ここにある URL は checked_at から 25 日たつまで取得し直しません
+    - 取得し直して PDF が取れた URL は、この表から消えて plans.documents に入ります
+    - シートから消えた URL は入っていません
+  en: |-
+    The URLs on the Ministry of Economy, Trade and Industry website (www.meti.go.jp) that Administrative Project Review sheets list under "related plans and notices" and that returned a 4xx response (such as a broken link) when fetched. One row is one URL.
+
+    - Fetching one URL from this site takes several minutes, so URLs listed here are not fetched again until 25 days after checked_at.
+    - A URL whose PDF is fetched on a later try leaves this table and appears in plans.documents.
+    - URLs that are no longer on any sheet are not included.
+primary_key: [fetched_url]
+sources: [rssystem]
+columns:
+  - name: fetched_url
+    title: 取得しようとした URL
+    description: plans.documents の fetched_url と同じく、経済産業省のサイトの資料ではシートの計画通知等URLと同じ
+  - name: checked_at
+    title: 最後に試した日時
