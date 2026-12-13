@@ -7,6 +7,9 @@ fetch.py の取得関数で PDF を取得する。URL の収集と Parquet 化�
 ページを使う。GitHub Actions には前回取った PDF と index.json が残らず、このサイトはほぼ全 URL で
 WAF の challenge を返して 1 URL の取得に 5〜6 分かかるため、毎回すべて取り直すと実行時間の上限を超える。
 
+リンク切れ（4xx）の URL も同じ理由で毎回は試さない。plans.unreachable_urls に最後に試した日時を残し、
+RECHECK_AFTER が過ぎるまでは取得せずに取得できなかったものとして扱う。
+
 出典: 行政事業レビュー見える化サイト https://rssystem.go.jp 、経済産業省ウェブサイトの各資料
 """
 
@@ -15,6 +18,7 @@ import logging
 import os
 import sys
 import tempfile
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import duckdb
@@ -24,7 +28,7 @@ from shared import review_plans
 from shared.fetch import write_atomic
 
 sys.path.append(str(Path(__file__).parent / "shared" / "scripts"))
-import fdl_read  # noqa: E402  (shared/scripts/fdl_read.py)
+import fdl_read
 
 logger = logging.getLogger("pipelines")
 
@@ -32,16 +36,19 @@ USER_AGENT = "queria-dataset-meti (+https://queria.io/)"
 HOSTS = {"www.meti.go.jp"}
 PDF_DIR = Path("data/plans")
 PARQUET_DIR = Path("data/parquet")
+# リンク切れの URL を試し直すまでの間隔。シートの URL が直されたときに拾えるよう、月 1 回の定期実行で 1 回は試す
+RECHECK_AFTER = timedelta(days=25)
 
 
-def published() -> tuple[dict[str, dict], list[tuple]]:
-    """公開中のバージョンの plans.documents（シートの URL → 行）と、その文書の plans.pages の行。
+def published() -> tuple[dict[str, dict], list[tuple], dict[str, datetime]]:
+    """公開中のバージョンの plans.documents（シートの URL → 行）と、その文書の plans.pages の行と、
+    plans.unreachable_urls（取得した URL → 最後に試した日時）。
 
     FDL_WORKING が無い（build-fdl.sh を通さないビルド）か、表がまだ無ければ空。
     """
     working = os.environ.get("FDL_WORKING")
     if not working:
-        return {}, []
+        return {}, [], {}
     con = duckdb.connect(
         config={"custom_user_agent": os.environ.get("QUERIA_USER_AGENT", "")}
     )
@@ -62,7 +69,7 @@ def published() -> tuple[dict[str, dict], list[tuple]]:
         }
         if not columns:
             logger.info("plans: 公開中の版に plans.documents が無い")
-            return {}, []
+            return {}, [], {}
         # 列を source_url・retrieved_at に改名する前に公開した版は url・fetched_at。
         # 改名後の初回の公開の後に、この分岐は消す
         url, retrieved_at = (
@@ -82,17 +89,38 @@ def published() -> tuple[dict[str, dict], list[tuple]]:
             "SELECT sha256, page, page_label, text, cid_repaired_chars FROM previous.plans.pages"
             " WHERE sha256 IN (SELECT sha256 FROM previous.plans.documents)"
         ).fetchall()
-        return documents, pages
+        # plans.unreachable_urls を足す前に公開した版には無い
+        has_unreachable = con.execute(
+            "SELECT count(*) FROM duckdb_tables()"
+            " WHERE database_name = 'previous' AND schema_name = 'plans' AND table_name = 'unreachable_urls'"
+        ).fetchone()[0]
+        unreachable = (
+            dict(
+                con.execute(
+                    "SELECT fetched_url, checked_at FROM previous.plans.unreachable_urls"
+                ).fetchall()
+            )
+            if has_unreachable
+            else {}
+        )
+        return documents, pages, unreachable
     finally:
         con.close()
 
 
-def download_plans(previous: dict[str, dict]) -> dict[str, dict]:
+def download_plans(
+    previous: dict[str, dict], unreachable: dict[str, datetime] | None = None
+) -> tuple[dict[str, dict], dict[str, datetime]]:
     """シートの URL のうち、previous（公開中の文書）にも手元の PDF にも無いものだけを取得する。
 
     取り直さなかった公開中の文書の行を、シートの今の名前に直して返す。返した文書は index.json に残さない
     （PDF が手元に無いので、review_plans.build_plans_parquet が読めない）。
+
+    unreachable（取得できなかった URL → 最後に試した日時）にあって RECHECK_AFTER が過ぎていない URL は
+    取得しない。今回も取得できなかった URL と最後に試した日時を、2 つめの値で返す。
     """
+    unreachable = unreachable or {}
+    now = datetime.now(UTC)
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     local = {
         url: entry
@@ -115,11 +143,19 @@ def download_plans(previous: dict[str, dict]) -> dict[str, dict]:
     )
 
     attempts = 0
+    dead: dict[str, datetime] = {}
 
     def fetch_counted(url: str, dest: Path) -> dict | None:
         nonlocal attempts
+        checked = unreachable.get(url)
+        if checked is not None and now - checked < RECHECK_AFTER:
+            dead[url] = checked
+            return None
         attempts += 1
-        return fetch.fetch_pdf(url, dest)
+        source = fetch.fetch_pdf(url, dest)
+        if source is None:
+            dead[url] = now
+        return source
 
     review_plans.download_plans(
         HOSTS, user_agent=USER_AGENT, pdf_dir=PDF_DIR, fetch=fetch_counted
@@ -144,7 +180,12 @@ def download_plans(previous: dict[str, dict]) -> dict[str, dict]:
         attempts,
         len(kept) - cached,
     )
-    return reused
+    logger.info(
+        "plans: リンク切れ %d 件（試し直しを省いた %d 件）",
+        len(dead),
+        sum(dead[url] != now for url in dead),
+    )
+    return reused, dead
 
 
 # shared/review_plans.py の build_plans_parquet が書く Parquet の列
@@ -158,7 +199,11 @@ COLUMNS = {
 
 
 def combine(
-    built: Path, reused: dict[str, dict], pages: list[tuple], parquet_dir: Path
+    built: Path,
+    reused: dict[str, dict],
+    pages: list[tuple],
+    parquet_dir: Path,
+    dead: dict[str, datetime] | None = None,
 ) -> None:
     """build_plans_parquet が built に書いた Parquet に、取り直さなかった文書の行とページを足して parquet_dir に書く。
 
@@ -216,6 +261,14 @@ def combine(
             ORDER BY url, sha256
         """,
     }
+    con.execute(
+        "CREATE TABLE dead_urls (fetched_url VARCHAR, checked_at TIMESTAMPTZ)"
+    )
+    if dead:
+        con.executemany(
+            "INSERT INTO dead_urls VALUES (?, ?)", sorted(dead.items())
+        )
+    queries["unreachable_urls"] = "SELECT * FROM dead_urls ORDER BY fetched_url"
     parquet_dir.mkdir(parents=True, exist_ok=True)
     for table, query in queries.items():
         con.execute(f"CREATE TABLE {table} AS {query}")
@@ -231,11 +284,11 @@ def combine(
 
 
 def build_plans() -> None:
-    documents, pages = published()
-    reused = download_plans(documents)
+    documents, pages, unreachable = published()
+    reused, dead = download_plans(documents, unreachable)
     with tempfile.TemporaryDirectory() as built:
         if review_plans.read_index(PDF_DIR):
             review_plans.build_plans_parquet(
                 user_agent=USER_AGENT, pdf_dir=PDF_DIR, parquet_dir=Path(built)
             )
-        combine(Path(built), reused, pages, PARQUET_DIR)
+        combine(Path(built), reused, pages, PARQUET_DIR, dead)

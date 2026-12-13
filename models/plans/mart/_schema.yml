@@ -20,3 +20,9 @@ models:
       - name: page_label
       - name: text
       - name: cid_repaired_chars
+
+  - name: plans_unreachable_urls
+    access: public
+    columns:
+      - name: fetched_url
+      - name: checked_at
