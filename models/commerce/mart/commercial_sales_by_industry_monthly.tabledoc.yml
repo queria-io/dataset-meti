@@ -23,20 +23,36 @@ topics:
 sources: [syoudou]
 columns:
   - name: fiscal_year
-    title: 年度（4月始まり）
+    title:
+      ja: 年度（4月始まり）
+      en: Fiscal year (starting in April)
   - name: year
-    title: 年
+    title:
+      ja: 年
+      en: Year
   - name: month
-    title: 月
+    title:
+      ja: 月
+      en: Month
   - name: year_month
-    title: 年月（YYYYMM）
+    title:
+      ja: 年月（YYYYMM）
+      en: Year and month (YYYYMM)
   - name: industry_order
-    title: 原典の統計表での業種の並び順
+    title:
+      ja: 原典の統計表での業種の並び順
+      en: Sort order of industries in the source statistical table
   - name: industry_name
-    title: 業種名
+    title:
+      ja: 業種名
+      en: Industry name
     dimension: categorical
   - name: industry_name_en
-    title: 業種名（英語）
+    title:
+      ja: 業種名（英語）
+      en: Industry name (English)
     dimension: categorical
   - name: sales_value_billion_yen
-    title: 商業販売額（10億円）
+    title:
+      ja: 商業販売額（10億円）
+      en: Commercial sales value (billion yen)

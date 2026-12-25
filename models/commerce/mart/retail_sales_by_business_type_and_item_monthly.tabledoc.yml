@@ -28,25 +28,45 @@ topics:
 sources: [syoudou]
 columns:
   - name: fiscal_year
-    title: 年度（4月始まり）
+    title:
+      ja: 年度（4月始まり）
+      en: Fiscal year (starting in April)
   - name: year
-    title: 年
+    title:
+      ja: 年
+      en: Year
   - name: month
-    title: 月
+    title:
+      ja: 月
+      en: Month
   - name: year_month
-    title: 年月（YYYYMM）
+    title:
+      ja: 年月（YYYYMM）
+      en: Year and month (YYYYMM)
   - name: business_type
-    title: 業態
+    title:
+      ja: 業態
+      en: Business type
     dimension: categorical
   - name: item_order
-    title: 原典の統計表での商品分類の並び順
+    title:
+      ja: 原典の統計表での商品分類の並び順
+      en: Sort order of commodity classification in the source statistical table
   - name: item_name
-    title: 商品分類名
+    title:
+      ja: 商品分類名
+      en: Commodity classification name
     dimension: categorical
   - name: item_name_en
-    title: 商品分類名（英語）
+    title:
+      ja: 商品分類名（英語）
+      en: Commodity classification name (English)
     dimension: categorical
   - name: sales_value_million_yen
-    title: 販売額（百万円）
+    title:
+      ja: 販売額（百万円）
+      en: Sales value (million yen)
   - name: establishments
-    title: 期末の店舗数（店）
+    title:
+      ja: 期末の店舗数（店）
+      en: Number of stores at end of period (stores)

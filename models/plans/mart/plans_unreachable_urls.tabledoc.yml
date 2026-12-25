@@ -19,7 +19,13 @@ primary_key: [fetched_url]
 sources: [rssystem]
 columns:
   - name: fetched_url
-    title: 取得しようとした URL
-    description: plans.documents の fetched_url と同じく、経済産業省のサイトの資料ではシートの計画通知等URLと同じ
+    title:
+      ja: 取得しようとした URL
+      en: URL attempted for retrieval
+    description:
+      ja: plans.documents の fetched_url と同じく、経済産業省のサイトの資料ではシートの計画通知等URLと同じ
+      en: Like fetched_url of plans.documents, for documents on the Ministry of Economy, Trade and Industry site it is the same as the plan notification URL, etc. in the sheet
   - name: checked_at
-    title: 最後に試した日時
+    title:
+      ja: 最後に試した日時
+      en: Date and time of last attempt
