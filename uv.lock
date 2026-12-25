@@ -249,7 +249,6 @@ requires-dist = [
     { name = "curl-cffi", specifier = ">=0.7" },
     { name = "dbt-core", specifier = ">=1.10.0" },
     { name = "dbt-duckdb", specifier = ">=1.10.0" },
-    { name = "duckdb", specifier = ">=1.4" },
     { name = "duckdb", specifier = ">=1.5.6,<2" },
     { name = "fdl-cli", specifier = ">=0.19.0" },
     { name = "openpyxl", specifier = ">=3.1" },
