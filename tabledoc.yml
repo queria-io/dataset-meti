@@ -55,9 +55,15 @@ spatial_coverage: [JP]
 update_frequency: monthly
 schemas:
   - name: tertiary_industry
-    title: 第３次産業活動指数
+    title:
+      ja: 第３次産業活動指数
+      en: Indices of Tertiary Industry Activity
   - name: commerce
-    title: 商業動態統計
+    title:
+      ja: 商業動態統計
+      en: Current Survey of Commerce
   - name: plans
-    title: 計画・通知等
+    title:
+      ja: 計画・通知等
+      en: Plans and notices
 synonyms: [第3次産業活動指数, サービス産業, 景気指数, 経済解析室, 商業動態統計, 商業販売額, 小売販売額, 卸売販売額, 百貨店売上, スーパー売上, コンビニ売上, ドラッグストア売上, ホームセンター売上, 家電量販店, 無店舗小売, 商品別販売額, 業態別販売額, 店舗数]
