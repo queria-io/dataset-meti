@@ -16,19 +16,34 @@ description:
     Electric power statistics, comprehensive energy statistics and the petroleum product price survey are in the enecho dataset of the Agency for Natural Resources and Energy.
 image: cover.png
 topics:
-  - 経済産業省
-  - 第3次産業活動指数
-  - サービス産業
-  - 景気
-  - 商業動態統計調査
-  - 商業販売額
-  - 卸売業
-  - 小売業
-  - 百貨店
-  - スーパー
-  - コンビニエンスストア
-  - ドラッグストア
-  - ホームセンター
+  ja:
+    - 経済産業省
+    - 第3次産業活動指数
+    - サービス産業
+    - 景気
+    - 商業動態統計調査
+    - 商業販売額
+    - 卸売業
+    - 小売業
+    - 百貨店
+    - スーパー
+    - コンビニエンスストア
+    - ドラッグストア
+    - ホームセンター
+  en:
+    - Ministry of Economy, Trade and Industry
+    - Indices of Tertiary Industry Activity
+    - service industries
+    - business cycle
+    - Current Survey of Commerce
+    - commercial sales
+    - wholesale trade
+    - retail trade
+    - department stores
+    - supermarkets
+    - convenience stores
+    - drugstores
+    - home centers
 language: ja
 licenses:
   - JP-PDL-1.0
