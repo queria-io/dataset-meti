@@ -4,12 +4,12 @@ title:
   en: Indices of Tertiary Industry Activity (2020 base, monthly)
 description:
   ja: |-
-    第３次産業活動指数（2020年基準）の業種別・月次の指数（2020年=100）です。
+    業種別・月次の第３次産業活動指数（2020年基準、2019〜2020年平均＝100）です。
 
     - 季節調整済指数と原指数を `series_type` で区別します。
     - 業種は「第３次産業総合」から個別業種までの階層を同じ列に持ちます。
   en: |-
-    Monthly indices of tertiary industry activity (2020 = 100, 2020 base) by industry.
+    Monthly indices of tertiary industry activity by industry (2020 base, 2019–2020 average = 100).
 
     - Use series_type to tell the seasonally adjusted index from the original index.
     - Industries from "Tertiary industry total" down to individual industries are in the same column as a hierarchy.
@@ -59,5 +59,8 @@ columns:
       en: Month
   - name: index_value
     title:
-      ja: 指数値（2020年＝100）
-      en: Index value (2020 = 100)
+      ja: 指数値
+      en: Index value
+    description:
+      ja: 2019〜2020年の原指数の平均を100とします。
+      en: The original index averages 100 over 2019–2020.

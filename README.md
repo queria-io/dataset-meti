@@ -21,7 +21,7 @@
 
 | テーブル | 内容 | 行数 |
 | --- | --- | ---: |
-| `tertiary_industry.activity_index_by_industry_monthly` | 第３次産業活動指数（2020年基準）の業種別・月次の指数（2020年=100） | 52,416 |
+| `tertiary_industry.activity_index_by_industry_monthly` | 業種別・月次の第３次産業活動指数（2020年基準、2019〜2020年平均＝100） | 52,416 |
 | `commerce.commercial_sales_by_industry_monthly` | 商業動態統計調査の業種別・月次の商業販売額（10億円、全国） | 14,674 |
 | `commerce.retail_sales_by_business_type_and_item_monthly` | 商業動態統計調査の、百貨店・スーパー・コンビニエンスストアなど業態別・商品分類別の月次販売額（全国） | 29,551 |
 | `plans.documents` | 行政事業レビューのシートが挙げる経済産業省の計画・通知等の PDF の URL。名前・sha256・ページ数・取得日時 | |
@@ -59,7 +59,7 @@ ORDER BY year;
 - year_month: 年月（VARCHAR、YYYYMM）
 - year: 年（INTEGER）
 - month: 月（INTEGER）
-- index_value: 指数値（DOUBLE、2020年＝100）
+- index_value: 指数値（DOUBLE、2019〜2020年平均＝100）
 
 品目（item_code / item_name）は「第３次産業総合」から日本標準産業分類の大分類・中分類・
 個別業種までの階層を含みます。
