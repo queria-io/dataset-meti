@@ -25,6 +25,7 @@ topics:
   - ホームセンター
   - 商品別販売額
   - 店舗数
+primary_key: [year_month, business_type, item_order]
 sources: [syoudou]
 columns:
   - name: fiscal_year
