@@ -20,6 +20,7 @@ topics:
   - 卸売業
   - 小売業
   - 無店舗小売業
+primary_key: [year_month, industry_order]
 sources: [syoudou]
 columns:
   - name: fiscal_year

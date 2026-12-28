@@ -19,6 +19,7 @@ topics:
   - サービス産業
   - 景気
   - 指数
+primary_key: [item_code, series_type, year_month]
 sources: [sanzi]
 columns:
   - name: item_code
