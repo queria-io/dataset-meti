@@ -1,4 +1,5 @@
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: tertiary_industry.activity_index_by_industry_monthly
 title:
   ja: 第３次産業活動指数（2020年基準・月次）
   en: Indices of Tertiary Industry Activity (2020 base, monthly)
